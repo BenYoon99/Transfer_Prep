@@ -1,0 +1,390 @@
+편입 DAY3  복습 + DAY 4 
+
+
+DAY 3 복습 
+
+Public IP
+공인 IP 는 
+외부에서 라우팅할수있는
+해당 네트워크 내부에서 사용하는 IP 주소를 의미한다
+
+
+Private IP 
+사설 IP는 
+외부에서 라우팅할수없는
+IP 주소를 의미한다
+인터넷으로 라우팅 가능
+
+
+여기서 알아야할것은
+사설 IP 주소의 여부는
+방화벽의 보안과 
+라우팅 정책에 따라
+세부적으로 변동될수있다.
+
+
+ARP 
+
+
+만약 우리가 외부 네트워크 통신을 하는 상황에서
+우리가 해당 엔드디바이스의 IP 주소를 아는 상황에서
+맥주소를 모른다면 어떻게 해야할까
+이 경우에는
+우리는 ARP 를 사용할수있다
+ARP 란
+우리 손에 든 IP 주소를 이용 해당 엔드디바이스 혹은 target의 맥주소를 알아내는 방식이다.
+
+이 경우는 크게 두가지로 나뉜다
+
+같은 네트워크 통신의 ARP
+
+ 이 경우에는 그냥 
+엔드 디바이스의 맥주소가 target mac 주소가된다.
+고로 
+우리는 
+출발지 맥주소는 내 엔드디바이스 1 이되고
+목적지 맥주소는 아직 모르기에 broadcast로 보내야하기에 FFFFFFFF
+로 보내야하고
+IP 출발지는 내께 되고
+IP 목적지 주소는 해당 디바이스의 목적지주소가된다
+이 경우 스위치를 거쳐 
+스위치가 해당 디바이스에 그냥 전달해주고
+ARP reply 를 통해
+해당 첫 엔드디바이스가 그 reply를 송신한 엔드디바이스의 맥주소를 알게된다. 
+
+2. 다른 네트워크 통신의 ARP의 경우
+
+이 경우에는 다른 네트워크 간 통신이기에 INTER different network communication
+
+이 상황에서는 우리는 기본 게이트웨이가 통신에 끼게된다
+즉
+ 라우터가 이 통신에 낀다는소린데
+
+그 상황에서는
+우리는 역시 목적지 맥주소를 아직 모르기에 FFFFFFFF로 보내는것은 같지만
+우리가 알고자하는 target Mac 주소는 
+엔드 디바이스 2가 아니라
+해당 라우터 즉 
+
+엔드디바이스 1 송신자 네트워크의 기본 게이트웨이의 역할을 하는 라우터의 MAC 주소가 된다.
+
+고로 
+
+이경우
+ARP에는
+
+source MAC : end device1 sender의 MAc 주소
+dest MAC : FFFFFFFF
+source IP : end device1 sender 의 IP 주소
+dest IP :  router 01 gateway 의 IP 주소
+이런식으로 구성되게된다
+이 상황에서 만약 ARP request를 잘 보냈고 위 정보로
+그 뒤 해당 router가 ARP reply를 잘 회신해서 end device 1 이 잘 학습했다면
+추후에 reply 이후에
+다시 데이터를 보내게 된다면
+end device 1 ----> router ( gateway) ----> 최적의 경로 찾아 end device 2 이전 lan switch 에게 송신
+lan switch는 아직 end device 2의 도착지 맥주소 <----> 포트 번호를 아직 모르기에 플러딩으로 해당 데이터를 end device2로 최종적으로 데이터전달 완 시킴.
+
+이제 남은건
+DHCP와 NAT PAT인데
+
+이것들은 공유기가 하는 역할들이다.
+
+공유기는 
+크게 DHCP server
+NAT PAT 
+외 등등의 역할을 하는데
+
+여기서 DHCP란
+
+새로운 디바이스가 해당 네트워크에 진입했을때
+새로운 사설 IP 주소나 dns 그리고 서브네팅 마스크가 없을떄
+그것들을 자동으로 DHCP server의 역할을 하는 디바이스가 해당  추가설정정보들이 부족한 디바이스에게 자동으로 할당해주는 기능을 의미한다.
+여기서 DHCP를 자동으로 할당해줄때 생각을 해야하는점은 
+4순으로 나누어진 과정이다
+이것은 영어로 DORA라고하는데
+ 순차적으로 말하자면
+D discover
+
+새 노트북을 Ben이 샀다고 가정해보자
+이 경우에 Ben의 노트북에는 아직 사설 IP 주소와 다른 추가설정정보들이 없는 상황이다
+고로 이 경우 내가 내 네트워크에 가져오게 된다면
+나는 새로 사용할 IP 주소가 있어? 라고 dHCP 서버의 역할을 하는
+공유기에 묻게된다
+이게 디스커버이다.
+
+O offer
+DHCP server의 역할을 하는 공유기가 
+Ben 의 노트북에 useable private IP add 를 던져준다
+그리고 이건 어때 라고 묻는것이다.
+
+R request
+해당 IP 주소를 맛본 Ben은 쓰겟다고 결정이나면
+오케이 쓸게 라고 
+요청을 보내는것이다 DHCP 서버의 공유기에게
+
+A acknowledge
+
+그럼 해당 dhcp server의 역할을 하는 공유기가
+그래 그럼 써라 하고 
+해당 IP 주소를 허용해준다.
+
+
+이 DHCP는
+
+ARP의 역순인
+
+Reverse ARP
+RARP를 
+BOO xx 이후 대체하였는데
+
+이유는 크게 세가지이다
+RARP의 단점은
+RARP 서버에 크게 의존적임
+통신의 비유연성
+DNS , 서브넷 마스크 , 기본 게이트웨이등의 추가설정정보 제공이 불가능하다는 단점이 있었다.
+
+DHCP 역시 DHCP 서버에 의존해야하는 단점이 있지만
+통신이 훨씬 유연하며
+DNS 서브넷마스크 기본 게이트웨이등의 추가설정정보들을 사용이 가능한 사설 IP와 함께 제공을 할수 있다는점에서 월등하기에 자연스럽게 RARP 는 도태되게되었다.
+
+
+NAT와 PAT
+
+NAT역시 공유기의 역할중 하나인데
+우리가 사용하는 엔드디바이스들이 우리 네트워크에서 사용하는 주소들은
+
+사설 IP 주소이다
+이 사설 IP 주소가 
+밖으로 나갈떈
+공인 IP 주소로 나가는데 
+이 역할을 공유기가 해내게된다
+NAT == network Address translation
+
+즉
+
+ 내 엔드디바이스 1~5 ----- 연결 ----> 공유기
+
+이 경우에
+
+공유기를 통해 외부로 나갈때는 외부에서 라우팅이 자유롭게 가능한 공인 IP로 
+외부의 공인 IP 및 정보들이 공유기를 통해 내부로 들어올때는
+공유기가 해당 정보및 IP등을 사설 IP로 바꾸어주는 통역가 역할을 하는것이다.
+
+이 경우에 나가는 IP 주소들은
+하나의 공인 IP 주소를 나가게된다
+그렇기에 
+IPv4의 주소부족문제해결에도 도움이된다.
+서브넷팅 그리고 IPv6와 함께 도움이 되는놈들중하나다..
+
+PAT는 공유기가 포트번호마저 변환하여
+해당 모든 외부로 나가는 모든 IP 주소들을 하나하나 각각 서로 다른 IP 공인 주소로 변환하여주고
+
+들어오는 모든 IP 공인 주소를 하나하나 각각 서로 다른 사설 IP 주소로 변환해주는 기술을 의미한다. 
+이것은 NAT에 비해 
+IPv4 주소부족문제해결에 직접적 도움을 주지 못한다.
+
+
+그러니까 너말은 NAT이 하나하나 새 공인 IP 주소를 주는거고 
+PAT이 공유기가 해당 엔드디바이스들의 포트번호를 변환해서
+공유된 공인 IP 주소를 사용하게해주는거라는거지
+그리고 public IP가 
+공인이니까
+인터넷에서 라우팅가능한거고
+공유기아래 LAN 통신의
+놈들은 Private ip
+즉 사설 IP 주소
+즉 외부에서 라우팅이 불가능한 개인적인놈들인거고
+
+
+
+마지막으로 알아야할건 
+꼭 기억해
+
+ARP request ---> Broadcast cuz we dont know what the dest mac add is 
+
+ARP reply ---> unicast  cuz the sender in this situation knows the dest mac add ( which was the sender at the ARP request) 
+
+
+
+그럼 애초에 다네통에서도 
+라우터가 수신자 랜스위치에 던지고
+우리는 ARP로 라우터 즉 기본게이트웨이 맥주소를 먹고
+해당 최종엔드디바이스 목적지 mac주소를 먹은게아니니까
+그럼 해당 위치의 랜스위치는 
+플러딩으로 해당 최종엔드디바이스에 데이터전달하는거임?
+
+그래 근데 왠만하면 발생하겟네 왜냐하면
+우리는 해당 맥주소를 모르니까
+우리가 arp하는거니까
+하지만 해당 맥주소르 ㄹ알아도
+다네통이니까
+router 즉 기본겥웨 몰라서 기본겥웨
+에 ARP 치는상황일수도있으니
+후자의 경우에는
+그냥 forwarding으로 arp 과정이후 실 데이터전송에는 이루어지겟네
+
+arp request to router01
+arp reply from router 01 to end device 01 
+unicast
+and then
+end device ----> router01 ----> lan switch of end device 02- -----> end device 02
+if lan switch already learned end device 02 mac add port 
+and saved that in mac add table
+then forwarding
+if not then
+unknown unicast flooding ( 이게 그냥 플러딩이지?)
+and router will evenutally save those infos ( from the ARP ) 
+in the cache table for some amount of time
+
+
+
+
+DAY 4 UDP VS TCP 
+
+
+전송계층은 
+UDP와 TCP로 나뉜다
+
+TCP는 
+
+Transmission control protocol
+
+이라고하고
+
+연결성을 좀더 중시하는 놈이다
+
+데이터 전송전에
+연결을 먼저 점검하며
+3 way handshake 방식을 사용한다 TCP 3 way handshake
+
+
+연결성 제공 ㅇ
+데이터 전달 전 사전 정보 사용 ㅇ 
+
+송신자 입장에서 수신자입장 고려 매우함
+수신자가 Overloaded 되지않을만큼의 데이터 주기위해 노력함
+
+PDU는 세그먼트 Segment
+
+
+UDP 는
+User Datagram Protocol
+
+좀 더 러프한 친구임
+TCP가 약간 일본인 느낌이라면
+이 친구는 그냥 easygoing한 international chinese friend 생각하면됨
+
+수신자입장 고려안함
+데이터 전달 전에 사전 설정 x
+연결성 제공 x --> 비연결형
+걍 쿨하게 하오 하오 느낌임
+
+PDU는 데이터그램 Datagram
+
+
+
+크게 보면
+
+TCP 는 TCP 3 way handshake 사용할정도로 신뢰성 연결성 중요시하는 일본인 친구 딱 딱 딱 딱 규율 맞춰야함 asstighting  singaporean or japanese no offense though
+
+UDP 는 좀더 러프  easygoing 신뢰성보다는 간편성 비연결성  international chinese friend  easygoing 
+
+
+나만의 쉽게 이해하는법
+
+tcp 
+
+== t tokyo
+
+japanse
+ 절차 중요
+
+고로 
+연결성 중요 신뢰성 중요
+
+
+
+udp
+
+== Thought U are nerD
+peng
+
+international chinese frined
+
+rough easygoing
+
+
+연결성보다 간편성 신뢰성보다 간편성
+하지만 신뢰성 아예버리는것은아니다
+
+
+
+여기서 TCP가 신뢰성을 유지하는법은
+
+
+1. 번호부여 sequence number 시퀀스 넘버
+
+100  200 300
+이런식으로 번호를 부여해
+송신자 측에서
+보낸 데이터가
+잘날라가고있는지
+해당 데이터의 위치와 수량을 확인할수있음
+
+2. Ack
+Acknowledgement의 약자
+해당 100 200 300이 수신자입장에서
+잘 받고있는지
+중간 중간마다
+수신자 --- > 송신자에게
+ack 메세지를 날려서 
+송신자가 아 내 데이터가 잘 가고있구나를 확인케함
+
+
+3. Retransmission
+RE 다시
+transmission 전송
+재전송이다
+
+만약 해당 Ack이 중복적으로 같은 구간에서 오거나
+아니면 오랜 기간동안 Ack 이오지않는다면
+TCP는 해당 오류를 확인할수있기에
+다시 메세지를 전송한다
+누락이라고 판단하고
+Ack 이 중복적으로 온다
+어느 구간까지는 ㅇㅋㅇ 잘갔지만 그 구간 뒤로 누락된것
+이것은 fast retransmit
+
+오랜시간동안 ack이안온다
+뭐야 그럼 잘가고있는거라는게 아니잖아
+고로  오류가 발생했구나 인식하고
+다시 재전송
+이건
+timeout retransmission
+
+
+TCP 사용처
+
+신뢰성이 중요한곳
+
+이메일 
+
+파일 전송
+
+시큐어쉘
+ SSH
+
+
+
+
+UDP 사용처
+
+지연시간 단축이 중요한곳 Latency optimization 
+
+
+게임
+
+실시간 음성 영상통신
+
+DNS 질의
