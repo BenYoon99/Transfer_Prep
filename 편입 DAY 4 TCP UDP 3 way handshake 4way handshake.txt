@@ -1,0 +1,97 @@
+편입 DAY 4 TCP UDP 3 way handshake 4way handshake
+
+
+
+
+3 way handshake
+
+
+TCP로 통신할때 
+a ---> b 
+
+데이터 연결 시작하기전에
+해놓는 사전작업
+
+sync
+
+sync + ack
+
+ack
+로 이루어짐
+
+
+차례대로
+
+sync: a is saying i m ready for the connection are you?
+
+sync acck : b is saying im ready to lets connect
+
+ack : a is saying okay letsgo
+
+
+양방향 통신이기 때문에 이런 식으로 진행이 되는거다.
+
+
+4 way handshake 
+
+TCP 로 통신할때
+
+a---> b
+
+데이터 연결 종료 전에 해놓는 사전작업
+
+
+FIN
+
+ACK
+
+FIN
+
+ACK
+
+이건데
+
+헷갈릴수 잇어서
+
+좀더 자세히보자면
+
+FIN -a
+
+ACK -b
+
+FIN - b
+
+ACK -a
+
+이런 식으로 진행되는거다
+
+
+순차적으로 말하자면
+
+FIN A = 나 데이터 전송 다 끝남 ㅇㅋ?
+
+ACK B = ㅇㅇ UNDERSTOOD  *** ( 여기서 B는 안끝낫을수있기에 B는 계속 데이터를 전송하고있을수있다.)
+
+FIN B =  나도 다 끝남 
+
+ACK A = ㅇㅇ UNDERSTOOD
+
+
+여기서 마지막 ACK 를 박은사람은 TIME_WAIT를 박을수있는데 이걸 하는 이유는
+1. 마지막 ACK가 손실되었을 때 상대방의 FIN에  다시 응답할수 있도록.
+
+2. 이전 연결에서  지연된 패킷이 새로운 연결에 혼동을 일으키지 않도록.
+
+
+
+
+
+
+
+
+SUM IT UP
+
+	 큰틀로 정리하자면 TCP 3-WAY HANDSHAKE는 TCP를 이용한 통신이전의 사전작업이라고 생각하면되고 SYNC SYNC ACK ACK의 형식으로 진행되며
+	TCP 4-WAY HANDSHAKE는 TCP를 이용한 통신에서 종료 이전의 사전작업이라고 생각하면된다.  FIN ACK FIN ACK의 형식으로 진행된다.
+	이런식 으로 4 순 3순인 이유는 TCP 통신은 양방향 통신이기에 A디바이스가 데이터를 송신하는 순간에도 B디바이스가 데이터 전송을 그만 둘 수도 있기 때문이다.
+	첫 TCP 3-WAY HANDSHAKE의 부연설명을 하자면 이건 3방향의 이유가 초기에 SEQUENCE NUMBER을 서로 주고받기 위해서 이기도 하다.
