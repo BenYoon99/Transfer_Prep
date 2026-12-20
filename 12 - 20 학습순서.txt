@@ -1,0 +1,14 @@
+12 - 20 편입준비
+
+학습 순서와 내용
+
+순서	학습 내용
+1	DAY 3 복습: 서브네팅, NAT/PAT, DHCP, ARP
+2	DAY 4 복습: TCP/UDP, ACK, Sequence Number, QUIC
+3	DAY 5 복습: 3-Way / 4-Way Handshake, TIME_WAIT
+4	DAY 6 복습: 오늘 작성한 내용 교정 + 나머지 30% 학습
+5	DAY 6 확인 문제 및 이해도 점검
+6	다음 신규 학습 토픽 진행
+7.
+19일 준비과정에서 내가 잘못 이해한 부분들 복습
+
