@@ -1,0 +1,163 @@
+12 - 20 편입준비
+
+
+
+
+1. RTT
+
+== Round Trip Time
+
+왕복 소요시간임
+
+junction의 분기점의 개념이아니라
+데이터 전송시 
+이동후 왕복에 걸리는 시간을 의미함  
+
+
+2. Slow Start 의 함수식
+
+은 2x+a 가아니다
+
+그냥 단순 rtt 을 하나씩 늘려갈때마다 
+2배가 되는거라고 생각하면됨 mss가
+
+
+
+ex) 1rtt -> 1 mss
+
+	2 mss 4mss 8mss 16mss
+
+
+이러면
+함수식은
+ y= mss값이고 x = rtt라면
+초깃값 a 기준
+y= ax^(x-1) 이 되게된다
+
+고로 해당 slow start는 지수함수의 형태를 띄게된다 
+
+
+3. congestion avoidance 의 경우
+
+rtt 1당
+
+mss ( cwnd congestion window 의 단위)가 
+일정 수치만큼 더해지게하는거니까
+
+예를들어
+
+slow start로 
+
+1 2 4 8 16 32 64 128 ~~~~1028 이런식으로 기하급수적으로 빠르게 느는 상황에서
+네트워크 혼잡도 고려해서
+1028상태의 10 rtt 이후 즉 11rtt부터는 
+congestion avoidance를 사용한다면
+그때부터는 2056 이런식의 지수함수적 증가가 아니라
+1028 + a ( a 는 우리가 설정한 congestion avoidance의 rtt당 cwnd-mss의 증가량을 의미함)
+이런식이 되기에
+
+함수식으로 표현하면
+b = cwnd mss amount in that period ( accumulated cwnd mss amount till that rtt )
+y= total cwnd mss
+x= rount trip time
+a = cwnd mss increased amount per rtt
+y= b+ax
+
+이기에 선형적으로 증가하는것을 알수있다.
+
+
+거시적으로 설명하자면
+
+TCP 라는 신뢰성과 연결성을 중시하는 통신 프로토콜에서는
+
+수신자를 고려해서 flow control 
+그리고 네트워크 혼잡도를 고려해서 congestion control을 하는데
+
+수신자 고려해서 사용하는것은
+
+1. sequence number   
+data tracking by numbers
+giving each datas numbers from 0 to 300 ish
+and actually
+the reason why TCP transmission is doing
+3 -WAY handshake is to notice their initial sequence numbers
+to each other so that they can check 
+by ACK ( which is +1 of the initial sequence number and other sequence numbers)
+
+2.ACK
+(by sending back +1 sequence number of the sender's data packet sequence number 
+to check whether they have received the right one)
+
+3.
+ retransmission 
+when the sender has received 3 duplicated repetittive ACK messages from the same area --> fast time retransmission
+
+when the sender hasnt received ACK messages for a long time --> time out retransmission
+
+
+이러한 것들을 사용한다
+그리고 수신자 고려 플로우컨트롤은
+수신자의 분당 데이터 처리량을 고려해
+버퍼가 과부화되는것을 막기 위해 ( 버퍼가 과부화되면 패킷들이 유출되거나 , 패킷들이 지연송신될수있기에 ---> 통신의 신뢰성 및 연결성 저하 TCP 가 우선시하는 가치와 상반 대비)
+송신자가 수신자의 분당 데이터처리량에 맞게 본인의 데이터 전송량을 조정하는것이다.
+
+
+네트워크를 고려해서 사용하는것은
+
+컨제스쳔 컨트롤이라고부른다
+이것은 a ---> b 즉 현재 해당 디바이스가 진행하는 통신외에 이미 
+다른 수많은 통신때문이던지 
+무엇이던지간에
+송신자가 판단하기에
+해당 네트워크가 이미 혼잡해
+내가 데이터를 내 속도로 뿜어낸다면
+네트워크가 많이 혼잡해서
+패킷유실 및 패킷 지연송신이 발생할것이라 ( 버퍼 과부화 ---> 버퍼는 shelf 즉 선반이라 생각하면 편함 패킷을 담아두는 통에 패킷 즉 데이터들이 가득차 넘치는상황을 생각하자
+a ---- > b 통신간 가운데 교차점 즉 네트워크 인터섹션같은곳에 계란바구니같은게 있고 그곳을 패킷들이 지나가면 담겻다 지나가는 상황 생각
+버퍼는 고로 패킷을 담아두는 계란바구니 그런 통신에서의 패킷은 그 바구니에 담기는 계란 그럼 수신자고려에서도 버퍼과부화를 걱정하는거면
+b디바이스 자체도 해당 버퍼를 갖고있는건지
+
+예시로
+
+a ( 버퍼보유 ) ----------- 네트워크교차점 where a b c d e ~~~~~~~~z all the network devices data meets  ( this also has buffer? then its public?) -----> b ( 버퍼 보유?)
+
+
+
+다시 설명으로 넘어가자면
+이런 네트워크 컨제스쳔 컨트롤 방식은 
+크게두가지가있다.
+
+1. slow start
+
+예를들어보자
+
+우리가 50L 바구니에 물을 담아야하지만 해당 물을 흘리면 안된다고 가정하면 우리는 물을 콸콸콸 틀며 담아야 그게 좋겠는가?
+만약 정말 물을 흘리지 않아야한다면
+우리는 천천히 수도꼭지를 돌려
+속도를 조금씩 늘려나갈것이다
+그게 슬로우 스타트이다
+
+데이터 왕복 이동시간 즉 송신후 데이터수신이 올때까지의 시간인 RTT가 시간의 기준인데
+그 시간 기준 1당 
+데이터 전송량을 2배로 늘리는 방법을 말한다
+초기값은 그렇게 높게 설정하지않는다
+정말 말그대로 
+바닥에 물흘리지않고 바구니에 물채우기를 생각하면 맞다.
+
+2. congestion avoidance
+
+바닥에 물을 흘리지않고 바구니에 물을 채우고있는데
+
+이제 수도꼭지를 꽤많이 돌린상황이라고 가정하면 ( 물이 넘칠까 걱정되는 상황 이제 )
+
+이제는 수도꼭지로 물을 채울필요없이
+수도꼭지를 잠구고
+내가 따로 물을 바구니에 퍼와서 해당 바구니에 채우면된다
+이걸 컨제스쳔 어보이던스라고한다
++ a + a + a 를 rtt 기준별로 박아주는 방식이다.
+
+
+전역 라우팅 == global routing
+
+해당 지역에서만이아닌
+인터넷에서 글로벌하게 라우팅하는것.
